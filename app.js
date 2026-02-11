@@ -38,14 +38,83 @@ function cargarUsuariosRegistrados(){
         Object.assign(USUARIOS,usuariosRegistrados);
     }
 }
+
+function aplicarFiltros(){
+    let texto = document.querySelector("#inputBuscar").value.toLowerCase();
+    let genero = document.querySelector("#selectGenero").value.toLowerCase();
+
+    let peliculasFiltradas = peliculasGlobales.filter(p => {
+
+        let coincideTexto =
+            p.titulo.toLowerCase().includes(texto) ||
+            p.director.toLowerCase().includes(texto);
+
+        let coincideGenero =
+            genero === "" || p.genero.toLowerCase().includes(genero);
+
+        return coincideTexto && coincideGenero;
+    });
+
+    renderizarGrid(peliculasFiltradas);
+}
+
+function guardarPelicula(){
+    let peliculas = JSON.parse(localStorage.getItem("peliculas")) || [];
+
+    let nuevaPelicula = {
+        id: Date.now(),
+        titulo: document.querySelector("#inputTitulo").value.trim(),
+        genero: document.querySelector("#inputGenero").value,
+        director: document.querySelector("#inputDirector").value.trim(),
+        ano: Number(document.querySelector("#inputAno").value),
+        calificacion: Number(document.querySelector("#inputCalificacion").value),
+        descripcion: document.querySelector("#inputDescripcion").value.trim(),
+        imagen: document.querySelector("#inputImagen").value.trim()
+    };
+
+    // Validaciones
+    if(
+        !nuevaPelicula.titulo ||
+        !nuevaPelicula.genero ||
+        !nuevaPelicula.director ||
+        !nuevaPelicula.ano ||
+        !nuevaPelicula.calificacion ||
+        !nuevaPelicula.descripcion ||
+        !nuevaPelicula.imagen
+    ){
+        alert("Completa todos los campos");
+        return;
+    }
+
+    peliculas.push(nuevaPelicula);
+    localStorage.setItem("peliculas", JSON.stringify(peliculas));
+
+    // refrescar estado global
+    peliculasGlobales = peliculas;
+
+    renderizarGrid(peliculasGlobales);
+    aplicarFiltros(); // mantiene filtros activos
+
+    document.querySelector("#formPelicula").reset();
+
+    // cerrar modal
+    bootstrap.Modal
+        .getInstance(document.querySelector("#modalAdd"))
+        .hide();
+}
+
+
 //=============eventos del usuario=========//
 function eventos(){
-    //boton login
-    document.querySelector("#formLogin").addEventListener("submit",login)
-    //boton logout
-    document.querySelector("#btnSalir").addEventListener("click",logout)
-    //boton register
-    document.querySelector("#formRegistro").addEventListener("submit",registrar)
+    document.querySelector("#formLogin").addEventListener("submit", login);
+    document.querySelector("#btnSalir").addEventListener("click", logout);
+    document.querySelector("#formRegistro").addEventListener("submit", registrar);
+
+    // 🔍 filtros
+    document.querySelector("#inputBuscar").addEventListener("input", aplicarFiltros);
+    document.querySelector("#selectGenero").addEventListener("change", aplicarFiltros);
+
+    document.querySelector("#btnGuardarPelicula").addEventListener("click", guardarPelicula);
 }
 
 
